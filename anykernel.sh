@@ -13,6 +13,9 @@ do.cleanuponabort=0
 device.name1=blossom
 device.name2=dandelion
 device.name3=angelica
+device.name4=angelican
+device.name5=cattail
+device.name6=angelicain
 supported.versions=
 supported.patchlevels=
 supported.vendorpatchlevels=
@@ -26,7 +29,7 @@ set_perm_recursive 0 0 750 750 $RAMDISK/init* $RAMDISK/sbin;
 } # end attributes
 
 # boot shell variables
-BLOCK=/dev/block/platform/bootdevice/by-name/boot;
+BLOCK=auto;
 IS_SLOT_DEVICE=0;
 RAMDISK_COMPRESSION=auto;
 PATCH_VBMETA_FLAG=auto;
