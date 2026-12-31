@@ -959,6 +959,57 @@ setup_ak() {
   type attributes >/dev/null 2>&1 && attributes; # backwards compatibility
   type ${name}_attributes >/dev/null 2>&1 && ${name}_attributes;
 }
+
+# print_device_info
+# Show the detected device, ROM and root state before installing
+print_device_info() {
+  local android build dev magisk manager patch root vdev vendor_patch;
+
+  dev=$(file_getprop /system/build.prop ro.product.device 2>/dev/null);
+  [ "$dev" ] || dev=$(file_getprop /system/build.prop ro.build.product 2>/dev/null);
+  vdev=$(file_getprop /vendor/build.prop ro.product.vendor.device 2>/dev/null);
+  android=$(file_getprop /system/build.prop ro.build.version.release 2>/dev/null);
+  patch=$(file_getprop /system/build.prop ro.build.version.security_patch 2>/dev/null);
+  build=$(file_getprop /system/build.prop ro.build.display.id 2>/dev/null);
+  [ "$build" ] || build=$(file_getprop /system/build.prop ro.build.version.incremental 2>/dev/null);
+  vendor_patch=$(file_getprop /vendor/build.prop ro.vendor.build.security_patch 2>/dev/null);
+
+  ui_print "Device info:";
+  if [ "$vdev" -a "$vdev" != "$dev" ]; then
+    ui_print "Device: ${dev:-unknown} ($vdev)";
+  else
+    ui_print "Device: ${dev:-unknown}";
+  fi;
+  ui_print "Android: ${android:-unknown} (security patch: ${patch:-unknown})";
+  [ "$vendor_patch" ] && ui_print "Vendor patch: $vendor_patch";
+  ui_print "ROM: ${build:-unknown}";
+  if [ "$SLOT" ]; then
+    ui_print "Slot: $SLOT";
+  else
+    ui_print "Slot: none (non-A/B)";
+  fi;
+
+  root="none";
+  if [ -d /data/adb/magisk ]; then
+    magisk=$(grep -m1 '^MAGISK_VER=' /data/adb/magisk/util_functions.sh 2>/dev/null | cut -d= -f2- | tr -d "'\"");
+    root="Magisk${magisk:+ $magisk}";
+  fi;
+  if [ -e /data/adb/ksu -o -e /data/adb/ksud ]; then
+    if [ -d /data/data/com.nadekosu ] || ls -d /data/app/*/com.nadekosu* >/dev/null 2>&1; then
+      manager="NadekoSU";
+    elif [ -d /data/data/me.weishu.kernelsu ] || ls -d /data/app/*/me.weishu.kernelsu* >/dev/null 2>&1; then
+      manager="KernelSU";
+    else
+      manager="KernelSU-compatible";
+    fi;
+    if [ "$root" = "none" ]; then
+      root="$manager";
+    else
+      root="$root + $manager";
+    fi;
+  fi;
+  ui_print "Root: $root";
+}
 ###
 
 ### end methods

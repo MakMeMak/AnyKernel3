@@ -38,6 +38,7 @@ PATCH_VBMETA_FLAG=auto;
 . tools/ak3-core.sh;
 
 # boot install
+print_device_info;
 dump_boot;
 write_boot;
 ## end boot install
